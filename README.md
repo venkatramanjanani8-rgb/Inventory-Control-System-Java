@@ -1,20 +1,47 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# StockFlow – Inventory Control System
 
-# Run and deploy your AI Studio app
+## Project Overview
+StockFlow is a Java-based Inventory Control System developed using Spring Boot. It helps manage products, monitor stock levels and simplify inventory operations through a modern, user-friendly dashboard.
 
-This contains everything you need to run your app locally.
+## Technologies Used
+- Java
+- Spring Boot
+- Spring MVC
+- Spring Data JPA
+- Maven
+- H2 Database
+- HTML, CSS and JavaScript
 
-View your app in AI Studio: https://ai.studio/apps/66e0df50-8422-4985-aa87-c0501e84c15e
+## Features
+- Inventory dashboard
+- Add, edit and delete products
+- Product and category management
+- Search and filter products
+- Stock-in and stock-out management
+- Low-stock alerts
+- Inventory reports
 
-## Run Locally
+## Screenshots
+See the Screenshots folder for application screenshots.
 
-**Prerequisites:**  Node.js
+## How to Run
+1. Install Java and Maven.
+2. Download this repository.
+3. Open the `stockflow-java` folder containing `pom.xml`.
+4. Run:
 
+```bash
+mvn spring-boot:run
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+5. Open `http://localhost:8080` in your browser.
+
+## Internship Details
+- Organization: CODTECH IT Solutions
+- Domain: Java Development
+- Intern ID: CIS908
+- Project: Inventory Control System
+
+## Developed By
+Janani V  
+BE Computer Science and Engineering
