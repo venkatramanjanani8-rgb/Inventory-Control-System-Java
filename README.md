@@ -22,7 +22,27 @@ StockFlow is a Java-based Inventory Control System developed using Spring Boot. 
 - Inventory reports
 
 ## Screenshots
-See the Screenshots folder for application screenshots.
+
+### 1. Dashboard
+![Dashboard](Screenshots/DashBoard.png)
+
+### 2. Product List
+![Product List](Screenshots/Product_List.png)
+
+### 3. Add Product
+![Add Product](Screenshots/Add_Product.png)
+
+### 4. Edit Product
+![Edit Product](Screenshots/Edit_Product.png)
+
+### 5. Search Product
+![Search Product](Screenshots/Search_Product.png)
+
+### 6. Stock Alerts
+![Stock Alerts](Screenshots/Stock_Alert.png)
+
+### 7. Stock Management
+![Stock Management](Screenshots/Stock_Management.png)
 
 ## How to Run
 1. Install Java and Maven.
