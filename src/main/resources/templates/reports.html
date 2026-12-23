@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Reports — StockFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header(${activePage}, ${summary})}"></div>
+
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:20px; gap:16px; flex-wrap:wrap;">
+        <div>
+            <h1>Inventory Reports</h1>
+            <p style="color:var(--muted); margin:6px 0 0;">Category summaries, stock alerts, movement logs, and CSV exports.</p>
+        </div>
+        <a th:href="@{/reports/export-csv}" class="btn btn-primary">Export CSV</a>
+    </div>
+
+    <section class="stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <div class="stat-card violet">
+            <div class="stat-label">Total Inventory Value</div>
+            <div class="stat-value tabular">$<span th:text="${#numbers.formatDecimal(summary.totalInventoryValue, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+        </div>
+        <div class="stat-card turquoise">
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value tabular" th:text="${summary.totalProducts}">0</div>
+        </div>
+        <div class="stat-card coral">
+            <div class="stat-label">Items Requiring Attention</div>
+            <div class="stat-value tabular" th:text="${summary.alertCount}">0</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Category-Wise Stock Summary</h2>
+        <table>
+            <thead><tr><th>Category</th><th class="text-right">Products</th><th class="text-right">Total Units</th><th class="text-right">Cost Value</th><th class="text-right">Retail Value</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${categorySummary}">
+                <td style="font-weight:600;" th:text="${row.name}">Category</td>
+                <td class="text-right tabular" th:text="${row.productCount}">0</td>
+                <td class="text-right tabular" th:text="${row.totalUnits}">0</td>
+                <td class="text-right tabular">$<span th:text="${#numbers.formatDecimal(row.inventoryValue, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td class="text-right tabular">$<span th:text="${#numbers.formatDecimal(row.retailValue, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Stock Movement History Report</h2>
+        <form th:action="@{/reports}" method="get" class="filter-bar">
+            <div class="form-group" style="margin:0;">
+                <label for="fromDate">From Date</label>
+                <input id="fromDate" type="date" name="fromDate" th:value="${fromDate}"/>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label for="toDate">To Date</label>
+                <input id="toDate" type="date" name="toDate" th:value="${toDate}"/>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter Dates</button>
+            <a th:href="@{/reports}" class="btn btn-secondary">Clear</a>
+        </form>
+        <table>
+            <thead><tr><th>Date & Time</th><th>Product</th><th>Type</th><th class="text-right">Qty</th><th class="text-right">Previous</th><th class="text-right">Updated</th><th>Reason</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${movements}">
+                <td class="tabular" th:text="${#temporals.format(m.movedAt, 'yyyy-MM-dd HH:mm')}">Date</td>
+                <td style="font-weight:600;" th:text="${m.product.name}">Product</td>
+                <td th:text="${m.movementType.label}">Type</td>
+                <td class="text-right tabular" th:text="${m.quantity}">0</td>
+                <td class="text-right tabular" th:text="${m.previousStock}">0</td>
+                <td class="text-right tabular" th:text="${m.updatedStock}">0</td>
+                <td th:text="${m.reason}">Reason</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

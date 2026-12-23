@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Low Stock Alerts — StockFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header(${activePage}, ${summary})}"></div>
+
+<main class="container">
+    <h1>Low Stock Alerts</h1>
+    <p style="color:var(--muted); margin:6px 0 22px;">Products highlighted automatically whenever available quantity falls to or below minimum stock level.</p>
+
+    <section class="card">
+        <h2 class="card-title status-out">Out of Stock (<span th:text="${#lists.size(outOfStockProducts)}">0</span>)</h2>
+        <p class="card-subtitle">Items at zero units requiring urgent replenishment</p>
+        <div th:if="${#lists.isEmpty(outOfStockProducts)}" style="color:var(--muted); padding:12px 0;">All products currently have stock on hand.</div>
+        <table th:if="${!#lists.isEmpty(outOfStockProducts)}">
+            <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th class="text-right">Available</th><th class="text-right">Minimum</th><th class="text-right">Action</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${outOfStockProducts}">
+                <td style="font-weight:600;" th:text="${p.name}">Product</td>
+                <td class="tabular" th:text="${p.sku}">SKU</td>
+                <td th:text="${p.category.name}">Category</td>
+                <td class="text-right tabular status-out" style="font-weight:700;" th:text="${p.availableQuantity}">0</td>
+                <td class="text-right tabular" th:text="${p.minimumStockLevel}">5</td>
+                <td class="text-right"><a th:href="@{/stock(productId=${p.id})}" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;">Restock</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title status-low">Low Stock (<span th:text="${#lists.size(lowStockProducts)}">0</span>)</h2>
+        <p class="card-subtitle">Items approaching depletion</p>
+        <div th:if="${#lists.isEmpty(lowStockProducts)}" style="color:var(--muted); padding:12px 0;">No products are currently at low stock.</div>
+        <table th:if="${!#lists.isEmpty(lowStockProducts)}">
+            <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th class="text-right">Available</th><th class="text-right">Minimum</th><th class="text-right">Action</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${lowStockProducts}">
+                <td style="font-weight:600;" th:text="${p.name}">Product</td>
+                <td class="tabular" th:text="${p.sku}">SKU</td>
+                <td th:text="${p.category.name}">Category</td>
+                <td class="text-right tabular status-low" style="font-weight:700;" th:text="${p.availableQuantity}">0</td>
+                <td class="text-right tabular" th:text="${p.minimumStockLevel}">5</td>
+                <td class="text-right"><a th:href="@{/stock(productId=${p.id})}" class="btn btn-secondary" style="padding:6px 12px; font-size:0.82rem;">Restock</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

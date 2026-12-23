@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Inventory — StockFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header(${activePage}, ${summary})}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:20px; gap:16px; flex-wrap:wrap;">
+        <div>
+            <h1>Inventory Catalog</h1>
+            <p style="color:var(--muted); margin:6px 0 0;">Search, filter, sort, edit, and manage every product SKU.</p>
+        </div>
+        <a th:href="@{/inventory/new}" class="btn btn-primary">Add New Product</a>
+    </div>
+
+    <section class="card">
+        <form th:action="@{/inventory}" method="get" class="filter-bar">
+            <div class="form-group" style="flex:1; min-width:180px; margin:0;">
+                <label for="keyword">Search Name or SKU</label>
+                <input id="keyword" type="text" name="keyword" th:value="${keyword}" placeholder="e.g. Headphones or ELC-1001"/>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label for="categoryId">Category</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">All Categories</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${selectedCategoryId == c.id}"></option>
+                </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="ALL" th:selected="${selectedStatus == 'ALL'}">All Statuses</option>
+                    <option value="IN_STOCK" th:selected="${selectedStatus == 'IN_STOCK'}">In Stock</option>
+                    <option value="LOW_STOCK" th:selected="${selectedStatus == 'LOW_STOCK'}">Low Stock</option>
+                    <option value="OUT_OF_STOCK" th:selected="${selectedStatus == 'OUT_OF_STOCK'}">Out of Stock</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label for="sort">Sort By</label>
+                <select id="sort" name="sort">
+                    <option value="recent" th:selected="${selectedSort == 'recent'}">Recently Added</option>
+                    <option value="name_asc" th:selected="${selectedSort == 'name_asc'}">Name (A-Z)</option>
+                    <option value="qty_asc" th:selected="${selectedSort == 'qty_asc'}">Quantity (Low-High)</option>
+                    <option value="qty_desc" th:selected="${selectedSort == 'qty_desc'}">Quantity (High-Low)</option>
+                    <option value="price_asc" th:selected="${selectedSort == 'price_asc'}">Price (Low-High)</option>
+                    <option value="price_desc" th:selected="${selectedSort == 'price_desc'}">Price (High-Low)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a th:href="@{/inventory}" class="btn btn-secondary">Reset</a>
+        </form>
+
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Supplier</th>
+                    <th class="text-right">Price</th>
+                    <th class="text-right">Qty / Min</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(products)}">
+                    <td colspan="8" style="text-align:center; padding:32px; color:var(--muted);">No products match your current filters.</td>
+                </tr>
+                <tr th:each="p : ${products}">
+                    <td style="font-weight:600;" th:text="${p.name}">Name</td>
+                    <td class="tabular" th:text="${p.sku}">SKU</td>
+                    <td th:text="${p.category.name}">Category</td>
+                    <td th:text="${p.supplierName}">Supplier</td>
+                    <td class="text-right tabular">$<span th:text="${#numbers.formatDecimal(p.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                    <td class="text-right tabular" th:text="${p.availableQuantity + ' / ' + p.minimumStockLevel}">0 / 5</td>
+                    <td>
+                        <span class="status-text"
+                              th:classappend="${p.stockStatus.name() == 'IN_STOCK'} ? 'status-in' : (${p.stockStatus.name() == 'LOW_STOCK'} ? 'status-low' : 'status-out')"
+                              th:text="${p.stockStatus.label}">Status</span>
+                    </td>
+                    <td class="text-right" style="white-space:nowrap;">
+                        <a th:href="@{'/inventory/edit/' + ${p.id}}" class="btn btn-secondary" style="padding:6px 12px; font-size:0.82rem;">Edit</a>
+                        <form th:action="@{'/inventory/delete/' + ${p.id}}" method="post" style="display:inline;"
+                              th:attr="data-confirm=${'Delete ' + p.name + ' (' + p.sku + ')?'}">
+                            <button type="submit" class="btn btn-danger" style="padding:6px 12px; font-size:0.82rem;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

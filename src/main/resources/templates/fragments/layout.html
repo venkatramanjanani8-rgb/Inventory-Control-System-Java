@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<header th:fragment="header(activePage, summary)" class="topbar">
+    <div class="topbar-inner">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark">S</span>
+            <span class="brand-name">StockFlow</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+            <a th:href="@{/}" th:classappend="${activePage == 'overview'} ? 'active'" class="nav-link">Overview</a>
+            <a th:href="@{/inventory}" th:classappend="${activePage == 'inventory'} ? 'active'" class="nav-link">Inventory</a>
+            <a th:href="@{/stock}" th:classappend="${activePage == 'stock'} ? 'active'" class="nav-link">Stock</a>
+            <a th:href="@{/categories}" th:classappend="${activePage == 'categories'} ? 'active'" class="nav-link">Categories</a>
+            <a th:href="@{/alerts}" th:classappend="${activePage == 'alerts'} ? 'active'" class="nav-link">
+                Alerts (<span th:text="${summary != null ? summary.alertCount : 0}">0</span>)
+            </a>
+            <a th:href="@{/reports}" th:classappend="${activePage == 'reports'} ? 'active'" class="nav-link">Reports</a>
+        </nav>
+        <div class="top-actions">
+            <a th:href="@{/inventory/new}" class="btn btn-primary">Add New Product</a>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="flash flash-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="flash flash-error" th:text="${errorMessage}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <span>StockFlow Inventory Control System · CODTECH IT Solutions (Intern ID: CIS908)</span>
+    <span>Java 17 · Spring Boot · Spring Data JPA · H2 Database · Thymeleaf</span>
+</footer>
+
+</body>
+</html>

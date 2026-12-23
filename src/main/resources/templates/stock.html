@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Stock Management — StockFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header(${activePage}, ${summary})}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h1>Stock Management</h1>
+    <p style="color:var(--muted); margin:6px 0 22px;">Record Stock In, Stock Out, or Stock Adjustment transactions with negative-stock protection.</p>
+
+    <section class="card">
+        <h2 class="card-title">Record Stock Movement</h2>
+        <p class="card-subtitle">Every change updates available quantity and appends an audit record.</p>
+        <form th:action="@{/stock/move}" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="stockProductSelect">Product</label>
+                    <select id="stockProductSelect" name="productId" required>
+                        <option th:each="p : ${products}"
+                                th:value="${p.id}"
+                                th:attr="data-qty=${p.availableQuantity}"
+                                th:selected="${selectedProductId == p.id}"
+                                th:text="${p.name + ' (' + p.sku + ') — Available: ' + p.availableQuantity}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="stockTypeSelect">Movement Type</label>
+                    <select id="stockTypeSelect" name="movementType" required>
+                        <option th:each="t : ${movementTypes}" th:value="${t.name()}" th:text="${t.label}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="stockQtyInput">Quantity (or New Count for Adjustment)</label>
+                    <input id="stockQtyInput" type="number" name="quantity" min="0" value="1" required/>
+                </div>
+                <div class="form-group">
+                    <label for="reason">Reason / Notes</label>
+                    <input id="reason" type="text" name="reason" placeholder="e.g. Supplier delivery PO #204"/>
+                </div>
+            </div>
+            <p id="stockPreviewText" style="font-weight:600; font-size:0.9rem; margin:6px 0 16px;"></p>
+            <button type="submit" class="btn btn-primary">Save Stock Movement</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Stock Movement History</h2>
+        <p class="card-subtitle">Chronological audit trail of inventory updates</p>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th class="text-right">Qty</th>
+                    <th class="text-right">Previous</th>
+                    <th class="text-right">Updated</th>
+                    <th>Reason</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${movements}">
+                    <td class="tabular" th:text="${#temporals.format(m.movedAt, 'yyyy-MM-dd HH:mm')}">Time</td>
+                    <td style="font-weight:600;" th:text="${m.product.name}">Product</td>
+                    <td th:text="${m.movementType.label}">Type</td>
+                    <td class="text-right tabular" th:text="${m.quantity}">0</td>
+                    <td class="text-right tabular" th:text="${m.previousStock}">0</td>
+                    <td class="text-right tabular" th:text="${m.updatedStock}">0</td>
+                    <td th:text="${m.reason}">Reason</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Overview — StockFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header(${activePage}, ${summary})}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="hero">
+        <div>
+            <h1>Take Control of Your Inventory.</h1>
+            <p>Track your stock, manage products and make smarter inventory decisions with real-time alerts and live analytics.</p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <a th:href="@{/inventory/new}" class="btn btn-primary">Add New Product</a>
+                <a th:href="@{/stock}" class="btn btn-secondary">Record Stock Movement</a>
+            </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <div class="shape-a"></div>
+            <div class="shape-b"></div>
+            <div class="shape-c"></div>
+            <div class="shape-d"></div>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card violet">
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value tabular" th:text="${summary.totalProducts}">0</div>
+            <div class="stat-note">Active SKUs in catalog</div>
+        </div>
+        <div class="stat-card turquoise">
+            <div class="stat-label">Total Stock Units</div>
+            <div class="stat-value tabular" th:text="${summary.totalUnits}">0</div>
+            <div class="stat-note">Value: $<span class="tabular" th:text="${#numbers.formatDecimal(summary.totalInventoryValue, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+        </div>
+        <div class="stat-card yellow">
+            <div class="stat-label">Low Stock Items</div>
+            <div class="stat-value tabular" th:text="${summary.lowStockCount}">0</div>
+            <div class="stat-note">At or below minimum level</div>
+        </div>
+        <div class="stat-card coral">
+            <div class="stat-label">Out of Stock Items</div>
+            <div class="stat-value tabular" th:text="${summary.outOfStockCount}">0</div>
+            <div class="stat-note">Require immediate restocking</div>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="card">
+            <h2 class="card-title">Stock Distribution by Category</h2>
+            <p class="card-subtitle">Live units stored across product categories</p>
+            <div class="chart-box"><canvas id="categoryDistributionChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="card-title">Monthly Stock Movement</h2>
+            <p class="card-subtitle">Stock In vs. Stock Out across the last 6 months</p>
+            <div class="chart-box"><canvas id="monthlyMovementChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="card-title">Inventory Value Overview</h2>
+            <p class="card-subtitle">Cost value held in each category</p>
+            <div class="chart-box"><canvas id="inventoryValueChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="card-title">Low-Stock Overview</h2>
+            <p class="card-subtitle">Current distribution of product health states</p>
+            <div class="chart-box"><canvas id="statusOverviewChart"></canvas></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div>
+                <h2 class="card-title">Recently Added Products</h2>
+                <p class="card-subtitle" style="margin:0;">Latest items recorded in the H2 inventory database</p>
+            </div>
+            <a th:href="@{/inventory}" class="btn btn-secondary">View All</a>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th class="text-right">Quantity</th>
+                    <th class="text-right">Price</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${recentProducts}">
+                    <td style="font-weight:600;" th:text="${p.name}">Product</td>
+                    <td class="tabular" th:text="${p.sku}">SKU</td>
+                    <td th:text="${p.category.name}">Category</td>
+                    <td class="text-right tabular" th:text="${p.availableQuantity}">0</td>
+                    <td class="text-right tabular">$<span th:text="${#numbers.formatDecimal(p.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                    <td>
+                        <span class="status-text"
+                              th:classappend="${p.stockStatus.name() == 'IN_STOCK'} ? 'status-in' : (${p.stockStatus.name() == 'LOW_STOCK'} ? 'status-low' : 'status-out')"
+                              th:text="${p.stockStatus.label}">Status</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

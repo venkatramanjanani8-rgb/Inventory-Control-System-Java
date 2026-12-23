@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${formMode == 'edit' ? 'Edit Product' : 'Add Product'} + ' — StockFlow'">Product Form — StockFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header(${activePage}, ${summary})}"></div>
+
+<main class="container" style="max-width:860px;">
+    <div style="margin-bottom:20px;">
+        <h1 th:text="${formMode == 'edit' ? 'Edit Product' : 'Add New Product'}">Add New Product</h1>
+        <p style="color:var(--muted); margin:6px 0 0;">All required fields are validated before saving to the H2 database.</p>
+    </div>
+
+    <div th:if="${formError}" class="flash flash-error" th:text="${formError}"></div>
+
+    <section class="card">
+        <form th:action="@{/inventory/save}" th:object="${product}" method="post">
+            <input type="hidden" th:field="*{id}"/>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Product Name *</label>
+                    <input id="name" type="text" th:field="*{name}" required placeholder="e.g. Wireless Headphones"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="sku">SKU / Product Code *</label>
+                    <input id="sku" type="text" th:field="*{sku}" required placeholder="e.g. ELC-1005"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="categoryId">Category *</label>
+                    <select id="categoryId" name="categoryId" required>
+                        <option value="">Select Category</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${selectedCategoryId == c.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="supplierName">Supplier Name *</label>
+                    <input id="supplierName" type="text" th:field="*{supplierName}" required placeholder="e.g. Nova Audio Labs"/>
+                </div>
+                <div class="form-group">
+                    <label for="purchasePrice">Purchase Price ($) *</label>
+                    <input id="purchasePrice" type="number" step="0.01" min="0" th:field="*{purchasePrice}" required/>
+                </div>
+                <div class="form-group">
+                    <label for="sellingPrice">Selling Price ($) *</label>
+                    <input id="sellingPrice" type="number" step="0.01" min="0" th:field="*{sellingPrice}" required/>
+                </div>
+                <div class="form-group">
+                    <label for="availableQuantity">Available Quantity *</label>
+                    <input id="availableQuantity" type="number" min="0" th:field="*{availableQuantity}" required/>
+                </div>
+                <div class="form-group">
+                    <label for="minimumStockLevel">Minimum Stock Level *</label>
+                    <input id="minimumStockLevel" type="number" min="0" th:field="*{minimumStockLevel}" required/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" rows="3" th:field="*{description}" placeholder="Optional product specifications or warehouse notes"></textarea>
+            </div>
+            <div style="display:flex; gap:12px; margin-top:18px;">
+                <button type="submit" class="btn btn-primary" th:text="${formMode == 'edit' ? 'Save Changes' : 'Add Product'}">Save Product</button>
+                <a th:href="@{/inventory}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
